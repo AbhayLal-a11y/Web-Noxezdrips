@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NOXEZDRIPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#050505;--bg2:#0a0a0a;--card:#0f0f0f;--card2:#141414;
+    --border:#1c1c1c;--border2:#252525;
+    --acc:#c8ff00;--acc2:rgba(200,255,0,.08);
+    --red:#ff3c3c;--red2:rgba(255,60,60,.08);
+    --white:#f0f0ef;--mid:#666;--muted:#333;
+    --blue:#6496ff;--orange:#ffa500;--green:#00c864;
+  }
+  html,body{background:var(--bg);color:var(--white);min-height:100vh;font-family:'Cormorant Garamond',serif;font-weight:300}
+  input,textarea,select,button{font-family:'Space Mono',monospace}
+  input::placeholder,textarea::placeholder{color:#333}
+  ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#222}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes heroIn{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bar{from{left:-100%}to{left:100%}}
+
+  /* ── NAV ── */
+  #nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.3rem 2rem;transition:all .4s}
+  #nav.opaque{background:rgba(5,5,5,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.12em;cursor:pointer}
+  .logo span{color:var(--acc)}
+  .nav-right{display:flex;align-items:center;gap:1rem}
+  .btn-acc{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;background:var(--acc);color:var(--bg);border:none;padding:.5rem 1.1rem;font-weight:700;cursor:pointer}
+  .btn-ghost{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;background:transparent;color:var(--white);border:1px solid var(--border2);padding:.5rem 1.1rem;cursor:pointer}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--acc2);border:1px solid rgba(200,255,0,.2);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--acc)}
+  .btn-admin{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;background:transparent;border:1px solid rgba(200,255,0,.33);color:var(--acc);padding:.4rem .9rem;cursor:pointer}
+  .hamburger{cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px 2px}
+  .hline{display:block;width:22px;height:1px;background:var(--white);transition:all .3s}
+
+  /* ── MENU ── */
+  #menu{display:none;position:fixed;inset:0;background:rgba(5,5,5,.98);z-index:400;flex-direction:column;justify-content:center;padding:3rem 2rem}
+  #menu.open{display:flex}
+  .menu-item{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,3.5rem);letter-spacing:.06em;margin-bottom:.5rem;cursor:pointer;color:var(--white);animation:fadeUp .3s ease both;transition:color .2s}
+  .menu-item:hover{color:var(--acc)}
+  .menu-socials{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;gap:2rem}
+  .social-label{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  /* ── TOAST ── */
+  #toast{display:none;position:fixed;bottom:1.8rem;right:1.8rem;z-index:9999;background:var(--card2);font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.1em;padding:.9rem 1.4rem;max-width:300px;line-height:1.6;animation:fadeUp .3s ease;box-shadow:0 8px 40px rgba(0,0,0,.7)}
+  #toast.ok{border:1px solid rgba(200,255,0,.25);color:var(--acc)}
+  #toast.err{border:1px solid rgba(255,60,60,.25);color:var(--red)}
+  #toast.info{border:1px solid var(--border2);color:var(--white)}
+
+  /* ── AUTH MODAL ── */
+  #auth-modal{display:none;position:fixed;inset:0;background:rgba(5,5,5,.97);z-index:800;align-items:center;justify-content:center}
+  #auth-modal.open{display:flex}
+  .auth-box{background:var(--card);border:1px solid var(--border2);padding:2.8rem;width:100%;max-width:420px;position:relative;animation:fadeUp .35s ease}
+  .auth-close{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;color:var(--muted);font-family:'Space Mono',monospace;font-size:.6rem;cursor:pointer;letter-spacing:.12em}
+  .auth-title{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.1em;margin-bottom:.4rem}
+  .auth-sub{font-style:italic;color:var(--mid);font-size:1rem;margin-bottom:2rem}
+  .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.8rem}
+  .tab-btn{flex:1;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--mid);padding:.8rem;cursor:pointer;margin-bottom:-1px;transition:all .2s}
+  .tab-btn.active{border-bottom-color:var(--acc);color:var(--acc)}
+  .field{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+  .field label{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mid)}
+  .inp{background:var(--card2);border:1px solid var(--border2);color:var(--white);padding:.85rem 1rem;font-size:.72rem;letter-spacing:.06em;outline:none;width:100%;font-family:'Space Mono',monospace;transition:border-color .2s}
+  .inp:focus{border-color:var(--acc)}
+  .auth-err{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--red);letter-spacing:.08em;margin-bottom:.5rem}
+  .btn-full-acc{background:var(--acc);color:var(--bg);border:none;padding:1rem;font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;cursor:pointer;width:100%;margin-top:.5rem;transition:background .2s}
+
+  /* ── PAGES ── */
+  .page{display:none}
+  .page.active{display:block}
+
+  /* ── HOME ── */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:7rem 2rem 4.5rem;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 90% 60% at 75% 25%,rgba(200,255,0,.05),transparent 60%),radial-gradient(ellipse 60% 90% at 20% 75%,rgba(255,60,60,.04),transparent 60%)}
+  .hero-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',sans-serif;font-size:23vw;color:rgba(200,255,0,.022);letter-spacing:-.05em;pointer-events:none;white-space:nowrap;user-select:none}
+  .hero-content{position:relative;z-index:1;animation:heroIn .9s ease .2s both}
+  .hero-kicker{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.32em;text-transform:uppercase;color:var(--acc);margin-bottom:1rem}
+  .hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,10vw,9rem);line-height:.88;letter-spacing:.04em}
+  .hero-sub{font-style:italic;font-size:1.2rem;color:var(--mid);margin-top:1.2rem;max-width:360px;line-height:1.75}
+  .hero-btns{display:flex;gap:1rem;margin-top:2.5rem;flex-wrap:wrap}
+  .btn-primary{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;background:var(--acc);color:var(--bg);border:none;padding:.95rem 2.2rem;font-weight:700;cursor:pointer}
+  .btn-secondary{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;background:transparent;color:var(--white);border:1px solid var(--border2);padding:.95rem 2.2rem;cursor:pointer}
+
+  /* ── TICKER ── */
+  .ticker{border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;padding:.85rem 0;background:var(--bg2)}
+  .ticker-inner{display:flex;white-space:nowrap;animation:mq 20s linear infinite}
+  .tick-item{font-family:'Bebas Neue',sans-serif;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);padding:0 2rem;display:inline-flex;align-items:center;gap:1.5rem}
+  .tick-dot{width:4px;height:4px;background:var(--acc);border-radius:50%;display:inline-block}
+
+  /* ── SHOP GRID ── */
+  #shop{padding:5rem 2rem}
+  .shop-header{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:1.2rem;margin-bottom:2.5rem}
+  .shop-kicker{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:.5rem}
+  .shop-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4vw,3.5rem);letter-spacing:.06em}
+  .shop-count{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--muted)}
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5px}
+  .product-card{position:relative;overflow:hidden;background:var(--card);cursor:pointer;aspect-ratio:3/4}
+  .product-card.oos{cursor:default}
+  .product-card img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+  .product-card:not(.oos):hover img{transform:scale(1.05)}
+  .product-placeholder{width:100%;height:100%;background:linear-gradient(140deg,#0d0d14,#1a1a2e);display:flex;align-items:center;justify-content:center}
+  .product-badge{position:absolute;top:1rem;left:1rem;z-index:2;font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;padding:.3rem .6rem;font-weight:700}
+  .product-badge.new{background:var(--acc);color:var(--bg)}
+  .product-badge.oos-badge{background:var(--muted);color:var(--white)}
+  .product-info{position:absolute;bottom:0;left:0;right:0;padding:1.5rem 1.4rem;background:linear-gradient(to top,rgba(5,5,5,.97),transparent)}
+  .product-sub{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:.3rem}
+  .product-name{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.07em}
+  .product-price{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--mid);margin-top:.3rem}
+  .empty-state{padding:5rem;text-align:center;border:1px solid var(--border);font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  /* ── FOOTER ── */
+  footer{border-top:1px solid var(--border);background:var(--bg2);padding:3rem 2rem 2rem}
+  .footer-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+  .footer-logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.12em}
+  .footer-tagline{font-style:italic;color:var(--muted);margin-top:.4rem;font-size:.95rem}
+  .footer-links{display:flex;gap:2rem;flex-wrap:wrap;align-items:center}
+  .footer-link{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+  .footer-copy{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.12em;color:var(--muted)}
+
+  /* ── PRODUCT DETAIL ── */
+  #page-product .inner{padding:6rem 2rem 4rem;max-width:1060px;margin:0 auto}
+  .back-btn{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);background:none;border:none;margin-bottom:3rem;cursor:pointer;display:block}
+  .product-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+  .product-image-wrap{aspect-ratio:3/4;overflow:hidden;background:var(--card)}
+  .product-image-wrap img{width:100%;height:100%;object-fit:cover}
+  .product-detail-right{position:sticky;top:7rem}
+  .detail-kicker{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:.8rem}
+  .detail-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,4vw,4.2rem);letter-spacing:.05em;line-height:.92}
+  .detail-price{font-family:'Space Mono',monospace;font-size:1.1rem;color:var(--mid);margin-top:1rem}
+  .detail-desc{font-size:1.05rem;line-height:1.85;color:var(--mid);margin-top:1.2rem;font-style:italic}
+  .divider{height:1px;background:var(--border);margin:2rem 0}
+  .size-label{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mid);margin-bottom:1rem}
+  .size-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+  .size-btn{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;background:transparent;border:1px solid var(--mid);color:var(--mid);padding:.65rem 1rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:58px;transition:all .2s;opacity:1}
+  .size-btn.selected{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+  .size-btn.oos-size{opacity:.35;cursor:not-allowed}
+  .size-sub{font-size:.48rem;color:var(--mid)}
+  .signin-prompt{margin-top:2rem;padding:1.2rem;background:var(--acc2);border:1px solid rgba(200,255,0,.13)}
+  .signin-prompt-text{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--acc);margin-bottom:.7rem}
+  .order-btn{width:100%;margin-top:2rem;font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;background:var(--muted);color:var(--mid);border:none;padding:1.1rem;font-weight:700;cursor:default;transition:background .2s}
+  .order-btn.ready{background:var(--acc);color:var(--bg);cursor:pointer}
+  .badges{display:flex;gap:.8rem;margin-top:1rem;flex-wrap:wrap}
+  .badge-pill{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;background:var(--bg2);border:1px solid var(--border);color:var(--mid);padding:.35rem .7rem}
+
+  /* ── CHECKOUT ── */
+  #page-checkout .inner{padding:6rem 2rem 4rem;max-width:760px;margin:0 auto}
+  .checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+  .summary-box{background:var(--card);border:1px solid var(--border2);padding:1.8rem;position:sticky;top:7rem}
+  .summary-kicker{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:var(--acc);margin-bottom:1.2rem}
+  .summary-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.06em}
+  .summary-size{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;color:var(--mid);margin-top:.4rem}
+  .summary-total{font-family:'Space Mono',monospace;font-size:1rem;color:var(--acc);margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+  .summary-pay{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);margin-top:.4rem}
+  .user-info-box{background:var(--card2);border:1px solid var(--border2);padding:1.2rem;margin-bottom:1.2rem}
+  .user-info-kicker{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:.6rem}
+  .user-info-text{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.08em;color:var(--mid);line-height:2}
+  .policy-note{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.1em;color:var(--muted)}
+
+  /* ── CONFIRMATION ── */
+  #page-confirmation .inner{padding:4rem 2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center}
+  .conf-icon{font-size:3.5rem;margin-bottom:1.5rem;animation:fadeUp .5s ease both}
+  .conf-oid{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.1em;color:var(--acc);margin-bottom:.5rem}
+  .conf-h2{font-family:'Bebas Neue',sans-serif;font-size:3.8rem;letter-spacing:.06em;line-height:.95}
+  .conf-p{font-style:italic;color:var(--mid);font-size:1.1rem;line-height:1.7;margin-top:1rem;max-width:400px}
+  .conf-btns{display:flex;gap:1rem;margin-top:2.5rem;flex-wrap:wrap;justify-content:center}
+
+  /* ── MY ORDERS ── */
+  #page-my-orders .inner{padding:6rem 2rem 4rem;max-width:820px;margin:0 auto}
+  .orders-list{display:flex;flex-direction:column;gap:1px}
+  .order-card{background:var(--card);border:1px solid var(--border);padding:1.8rem}
+  .order-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.5rem}
+  .order-id{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.1em;color:var(--acc)}
+  .order-status-badge{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;padding:.3rem .65rem}
+  .order-body{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:start}
+  .order-meta{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.1em;color:var(--mid);margin-top:.4rem;line-height:1.9}
+  .cancel-btn{margin-top:1.2rem;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:1px solid var(--border);color:var(--mid);padding:.5rem 1rem;cursor:pointer}
+
+  /* ── ADMIN ── */
+  #page-admin .inner{padding:6rem 2rem 5rem;max-width:1120px;margin:0 auto}
+  .admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2.5rem;border-bottom:1px solid var(--border);padding-bottom:1.2rem;flex-wrap:wrap;gap:1rem}
+  .admin-h2{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.08em}
+  .admin-email{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--muted);margin-top:.3rem}
+  .admin-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:2rem}
+  .admin-tab{font-family:'Space Mono',monospace;font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;background:transparent;border:none;cursor:pointer;padding:.9rem 1.5rem;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);transition:all .2s}
+  .admin-tab.active{border-bottom-color:var(--acc);color:var(--acc)}
+  .admin-tab-panel{display:none}
+  .admin-tab-panel.active{display:block}
+  .order-admin-card{background:var(--card);border:1px solid var(--border);padding:1.8rem;margin-bottom:1px}
+  .order-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+  .order-section-kicker{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:.7rem}
+  .order-section-text{font-family:'Space Mono',monospace;font-size:.64rem;letter-spacing:.07em;color:var(--mid);line-height:2}
+  .status-actions{display:flex;gap:.8rem;flex-wrap:wrap;padding-top:1.2rem;border-top:1px solid var(--border);align-items:center}
+  .days-input{background:var(--bg2);border:1px solid var(--border2);color:var(--white);font-family:'Space Mono',monospace;font-size:.65rem;padding:.5rem .8rem;outline:none;width:80px;text-align:center}
+  .accept-btn{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;background:var(--acc);color:var(--bg);border:none;padding:.55rem 1rem;font-weight:700;cursor:pointer}
+  .status-select{background:var(--bg2);border:1px solid var(--border2);color:var(--white);font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.08em;padding:.55rem .8rem;outline:none;cursor:pointer}
+  .cancelled-label{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.15em;text-transform:uppercase;color:var(--red);padding:.35rem .7rem;border:1px solid rgba(255,60,60,.2);display:inline-block}
+
+  /* ── ADD PRODUCT FORM ── */
+  .add-prod-box{background:var(--card);border:1px solid var(--border2);padding:2rem;margin-bottom:2rem}
+  .add-prod-title-row{display:flex;align-items:center;gap:.8rem;margin-bottom:1.8rem}
+  .add-prod-icon{width:38px;height:38px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--bg);font-weight:700;flex-shrink:0}
+  .add-prod-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.08em}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .form-grid .full{grid-column:1/-1}
+  .upload-row{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+  .upload-btn{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;background:var(--acc);color:var(--bg);border:none;padding:.7rem 1.3rem;font-weight:700;cursor:pointer;white-space:nowrap}
+  .or-text{font-family:'Space Mono',monospace;font-size:.56rem;color:var(--muted)}
+  .img-preview-row{display:flex;gap:1rem;align-items:center;margin-top:.8rem}
+  .img-preview{width:70px;height:90px;object-fit:cover;border:1px solid var(--border2)}
+  .img-ready{font-family:'Space Mono',monospace;font-size:.56rem;color:var(--acc);margin-bottom:.5rem}
+  .remove-btn{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;background:transparent;border:1px solid var(--border);color:var(--muted);padding:.3rem .6rem;cursor:pointer}
+  .sizes-kicker{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mid);margin-bottom:.8rem}
+  .size-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5px}
+  .size-block{background:var(--bg2);border:1px solid var(--border2);padding:.8rem .6rem;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+  .size-block.disabled{border-color:rgba(255,60,60,.2)}
+  .size-block-header{display:flex;justify-content:space-between;align-items:center;width:100%}
+  .size-lbl{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.06em}
+  .size-lbl.dim{color:var(--muted)}
+  .size-toggle{width:14px;height:14px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;transition:background .2s}
+  .size-counter{display:flex;align-items:center;gap:.4rem;width:100%;justify-content:center}
+  .size-minus,.size-plus{width:26px;height:26px;border:none;color:var(--white);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .size-minus{background:var(--border2)}
+  .size-plus{background:var(--acc);color:var(--bg);font-weight:700}
+  .size-num{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;min-width:26px;text-align:center}
+  .size-status{font-family:'Space Mono',monospace;font-size:.48rem;letter-spacing:.12em;text-transform:uppercase}
+  .add-prod-submit{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;background:var(--acc);color:var(--bg);border:none;padding:.9rem 2rem;font-weight:700;cursor:pointer;margin-top:1.5rem;display:flex;align-items:center;gap:.6rem}
+
+  /* ── ADMIN PRODUCT CARDS ── */
+  .admin-prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5px}
+  .admin-prod-card{background:var(--card);border:1px solid var(--border);overflow:hidden}
+  .stock-badge{position:absolute;top:.8rem;right:.8rem;font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;padding:.3rem .6rem;font-weight:700}
+  .stock-badge.in-stock{background:var(--acc);color:var(--bg)}
+  .stock-badge.out{background:rgba(255,60,60,.9);color:var(--white)}
+  .admin-prod-body{padding:1.2rem}
+  .admin-prod-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.06em}
+  .admin-prod-price{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--mid);margin-top:.3rem;margin-bottom:1rem}
+  .size-hint{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.1em;color:var(--muted);margin-bottom:1rem}
+  .delete-btn{width:100%;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;background:transparent;border:1px solid rgba(255,60,60,.2);color:var(--red);padding:.6rem;cursor:pointer;transition:all .2s}
+  .delete-btn:hover{background:rgba(255,60,60,.08)}
+
+  /* ── LOADER ── */
+  #loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;z-index:9999}
+  .loader-logo{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:.2em}
+  .loader-bar-wrap{width:180px;height:1px;background:var(--border);overflow:hidden;position:relative}
+  .loader-bar{position:absolute;top:0;height:100%;width:100%;background:var(--acc);animation:bar 1.3s ease forwards}
+
+  @media(max-width:680px){
+    .product-detail-grid,.checkout-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .form-grid .full{grid-column:1}
+    .order-admin-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">NOXEZ<span style="color:var(--acc)">DRIPS</span></div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕ CLOSE</button>
+    <div class="auth-title">NOXEZ<span style="color:var(--acc)">DRIPS</span></div>
+    <div class="auth-sub" id="auth-sub">Welcome back.</div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-in" onclick="switchTab('in')">Sign In</button>
+      <button class="tab-btn" id="tab-up" onclick="switchTab('up')">Sign Up</button>
+    </div>
+    <div id="field-name" class="field" style="display:none">
+      <label>Full Name</label>
+      <input class="inp" id="auth-name" placeholder="Your full name" />
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input class="inp" id="auth-email" type="email" placeholder="you@email.com" />
+    </div>
+    <div id="field-phone" class="field" style="display:none">
+      <label>Phone</label>
+      <input class="inp" id="auth-phone" type="tel" placeholder="+91 00000 00000" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input class="inp" id="auth-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAuth()" />
+    </div>
+    <div class="auth-err" id="auth-err" style="display:none"></div>
+    <button class="btn-full-acc" id="auth-btn" onclick="doAuth()">Sign In →</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo" onclick="go('home')">NOXEZ<span>DRIPS</span></div>
+  <div class="nav-right">
+    <div id="nav-guest"><button class="btn-acc" onclick="openAuth()">Sign In</button></div>
+    <div id="nav-user" style="display:none;align-items:center;gap:.8rem">
+      <div class="avatar" id="nav-avatar"></div>
+      <button class="btn-admin" id="nav-admin-btn" style="display:none" onclick="go('admin')">⚙ Panel</button>
+    </div>
+    <div class="hamburger" onclick="toggleMenu()">
+      <span class="hline" id="h0"></span>
+      <span class="hline" id="h1"></span>
+      <span class="hline" id="h2"></span>
+    </div>
+  </div>
+</nav>
+
+<!-- MENU -->
+<div id="menu">
+  <div class="menu-item" onclick="go('home')">Shop</div>
+  <div class="menu-item" onclick="go('my-orders')" style="animation-delay:.07s">My Orders</div>
+  <div class="menu-item" id="menu-admin" onclick="go('admin')" style="color:var(--acc);animation-delay:.14s;display:none">Admin Panel</div>
+  <div style="margin-top:2.5rem;display:flex;gap:1rem;flex-wrap:wrap">
+    <button class="btn-acc" id="menu-signin" onclick="closeMenu();openAuth()">Sign In / Sign Up</button>
+    <button id="menu-signout" onclick="logout()" style="display:none;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:1px solid rgba(255,60,60,.3);color:var(--red);padding:.7rem 1.5rem;cursor:pointer">Sign Out</button>
+  </div>
+  <div class="menu-socials">
+    <span class="social-label">Instagram</span>
+    <span class="social-label">TikTok</span>
+    <span class="social-label">Twitter</span>
+  </div>
+</div>
+
+<!-- ══ HOME ══ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-watermark">NOXEZDRIPS</div>
+    <div class="hero-content">
+      <div class="hero-kicker">SS26 Collection — Now Live</div>
+      <h1 class="hero-h1">WEAR<br>THE<br>NIGHT<span style="color:var(--acc)">.</span></h1>
+      <p class="hero-sub">Unapologetic streetwear born in the dark.<br>For those who move different.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop the Drop</button>
+        <button class="btn-secondary" id="hero-btn-guest" onclick="openAuth()">Sign Up Free</button>
+        <button class="btn-secondary" id="hero-btn-user" style="display:none" onclick="go('my-orders')">My Orders</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker">
+    <div class="ticker-inner" id="ticker-inner"></div>
+  </div>
+
+  <!-- Shop -->
+  <div id="shop">
+    <div class="shop-header">
+      <div>
+        <div class="shop-kicker">SS26 Drop</div>
+        <div class="shop-title">NEW ARRIVALS</div>
+      </div>
+      <div class="shop-count" id="shop-count">0 pieces</div>
+    </div>
+    <div id="product-grid" class="product-grid"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">NOXEZ<span style="color:var(--acc)">DRIPS</span></div>
+        <div class="footer-tagline">Wear the night.</div>
+      </div>
+      <div class="footer-links">
+        <span class="footer-link" onclick="go('my-orders')">My Orders</span>
+        <span class="social-label">Instagram</span>
+        <span class="social-label">TikTok</span>
+        <span class="social-label">Twitter</span>
+      </div>
+    </div>
+    <div class="footer-copy">© 2026 NOXEZDRIPS. All rights reserved. No returns policy.</div>
+  </footer>
+</div>
+
+<!-- ══ PRODUCT DETAIL ══ -->
+<div class="page" id="page-product">
+  <div class="inner">
+    <button class="back-btn" onclick="go('home')">← Back to Shop</button>
+    <div class="product-detail-grid">
+      <div class="product-image-wrap" id="detail-img-wrap">
+        <div class="product-placeholder"><span id="detail-placeholder-letter" style="font-family:'Bebas Neue',sans-serif;font-size:9rem;color:rgba(200,255,0,.05)"></span></div>
+      </div>
+      <div class="product-detail-right">
+        <div class="detail-kicker">Noxezdrips SS26</div>
+        <h1 class="detail-name" id="detail-name"></h1>
+        <div class="detail-price" id="detail-price"></div>
+        <p class="detail-desc" id="detail-desc"></p>
+        <div class="divider"></div>
+        <div class="size-label">Select Size</div>
+        <div class="size-btns" id="size-btns"></div>
+        <div id="detail-signin-prompt" class="signin-prompt" style="display:none">
+          <div class="signin-prompt-text">Sign in to place an order</div>
+          <button class="btn-acc" onclick="openAuth()">Sign In / Sign Up</button>
+        </div>
+        <button class="order-btn" id="order-btn" onclick="tryCheckout()">Select a Size First</button>
+        <div class="badges">
+          <div class="badge-pill">💵 Cash on Delivery</div>
+          <div class="badge-pill">🚫 No Returns</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHECKOUT ══ -->
+<div class="page" id="page-checkout">
+  <div class="inner">
+    <button class="back-btn" onclick="go('product')">← Back</button>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:.08em;margin-bottom:2.5rem">Checkout</h2>
+    <div class="checkout-grid">
+      <div>
+        <div class="user-info-box">
+          <div class="user-info-kicker">Ordering As</div>
+          <div class="user-info-text" id="ck-user-info"></div>
+        </div>
+        <div class="field">
+          <label>Delivery Address *</label>
+          <textarea class="inp" id="ck-addr" placeholder="House No., Street, Area, City, State, PIN Code" style="min-height:100px;resize:vertical"></textarea>
+        </div>
+        <div class="field">
+          <label>Payment</label>
+          <input class="inp" readonly value="Cash on Delivery (COD)" style="color:var(--mid)" />
+        </div>
+        <button class="btn-full-acc" onclick="placeOrder()">Place Order</button>
+        <div class="policy-note" style="margin-top:.8rem">// No returns policy applies.</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-kicker">Order Summary</div>
+        <div id="ck-img-wrap"></div>
+        <div class="summary-name" id="ck-name"></div>
+        <div class="summary-size" id="ck-size"></div>
+        <div class="summary-total" id="ck-price"></div>
+        <div class="summary-pay">💵 Cash on Delivery</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRMATION ══ -->
+<div class="page" id="page-confirmation">
+  <div class="inner">
+    <div class="conf-icon">✅</div>
+    <div class="conf-oid" id="conf-oid"></div>
+    <h2 class="conf-h2">ORDER<br>PLACED!</h2>
+    <p class="conf-p">Your order is confirmed. We'll be in touch soon.<br>Track it anytime in My Orders.</p>
+    <div class="conf-btns">
+      <button class="btn-primary" onclick="go('my-orders')">Track My Order</button>
+      <button class="btn-secondary" onclick="go('home')">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MY ORDERS ══ -->
+<div class="page" id="page-my-orders">
+  <div class="inner">
+    <button class="back-btn" onclick="go('home')">← Back</button>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:.08em">My Orders</h2>
+    <div id="my-orders-content"></div>
+  </div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div class="page" id="page-admin">
+  <div class="inner">
+    <div id="admin-no-access" style="text-align:center;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;display:none">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.08em;margin-bottom:1.2rem">Admin Access Required</div>
+      <button class="btn-acc" onclick="openAuth()">Sign In as Admin</button>
+    </div>
+    <div id="admin-panel" style="display:none">
+      <div class="admin-header">
+        <div>
+          <h2 class="admin-h2">NOXEZ<span style="color:var(--acc)">DRIPS</span> Admin</h2>
+          <div class="admin-email" id="admin-email-display"></div>
+        </div>
+        <div style="display:flex;gap:.8rem">
+          <button class="btn-ghost" style="font-size:.58rem;letter-spacing:.15em;padding:.5rem 1rem" onclick="go('home')">← View Store</button>
+          <button style="font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;background:transparent;border:1px solid rgba(255,60,60,.3);color:var(--red);padding:.5rem 1rem;cursor:pointer" onclick="logout()">Logout</button>
+        </div>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" id="tab-orders" onclick="switchAdminTab('orders')">📦 Orders</button>
+        <button class="admin-tab" id="tab-products" onclick="switchAdminTab('products')">👕 Products</button>
+      </div>
+      <!-- Orders panel -->
+      <div class="admin-tab-panel active" id="panel-orders">
+        <div id="admin-orders-list"></div>
+      </div>
+      <!-- Products panel -->
+      <div class="admin-tab-panel" id="panel-products">
+        <!-- Add form -->
+        <div class="add-prod-box">
+          <div class="add-prod-title-row">
+            <div class="add-prod-icon">+</div>
+            <div class="add-prod-title">Add New Product</div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Product Name *</label>
+              <input class="inp" id="np-name" placeholder="e.g. Void Bomber Jacket" />
+            </div>
+            <div class="field">
+              <label>Price (₹) *</label>
+              <input class="inp" id="np-price" type="number" placeholder="e.g. 2499" />
+            </div>
+            <div class="field full">
+              <label>Description</label>
+              <input class="inp" id="np-desc" placeholder="Short description (optional)" />
+            </div>
+            <div class="field full">
+              <label>Product Image</label>
+              <div class="upload-row">
+                <input type="file" id="np-file" accept="image/*" style="display:none" onchange="handleImg(this)" />
+                <button class="upload-btn" onclick="document.getElementById('np-file').click()">📷 Upload Photo</button>
+                <span class="or-text">or paste URL:</span>
+                <input class="inp" id="np-url" placeholder="https://..." style="flex:1" oninput="npImageFromUrl(this.value)" />
+              </div>
+              <div id="np-preview-row" style="display:none" class="img-preview-row">
+                <img id="np-preview-img" class="img-preview" />
+                <div>
+                  <div class="img-ready">✓ Image ready</div>
+                  <button class="remove-btn" onclick="removeNpImage()">Remove</button>
+                </div>
+              </div>
+            </div>
+            <div class="full">
+              <div class="sizes-kicker">Sizes & Stock — use + / − to set, click dot to enable/disable size</div>
+              <div class="size-grid" id="np-sizes"></div>
+            </div>
+          </div>
+          <button class="add-prod-submit" onclick="addProduct()"><span style="font-size:1.1rem">+</span> Add Product to Store</button>
+        </div>
+        <div id="admin-products-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════
+//   CONSTANTS & HELPERS
+// ════════════════════════════
+const ADMIN_EMAIL = "vibesabhay@gmail.com";
+const ADMIN_PASS  = "122002";
+
+const uid    = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const newOid = () => "NXD-" + Array.from({length:6}, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[Math.floor(Math.random()*36)]).join("");
+const money  = n => "₹" + Number(n).toLocaleString("en-IN");
+const pw     = s => btoa(s + ":nxd2024");
+
+const STATUS_COLORS = { Placed:"#c8ff00", Accepted:"#6496ff", Dispatched:"#ffa500", "Out for Delivery":"#ff3c3c", Delivered:"#00c864" };
+const statusCol = (s, cancelled) => cancelled ? "#666" : STATUS_COLORS[s] || "#c8ff00";
+
+// ════════════════════════════
+//   STORAGE
+// ════════════════════════════
+const DB = {
+  _m: {},
+  async get(k) {
+    try {
+      if (window.storage) {
+        const r = await window.storage.get(k, true);
+        return r ? JSON.parse(r.value) : (this._m[k] ?? null);
+      }
+    } catch {}
+    return this._m[k] ?? null;
+  },
+  async set(k, v) {
+    this._m[k] = v;
+    try { if (window.storage) await window.storage.set(k, JSON.stringify(v), true); } catch {}
+    // fallback localStorage
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    return v;
+  },
+  syncGet(k) {
+    if (this._m[k] !== undefined) return this._m[k];
+    try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch { return null; }
+  }
+};
+
+// ════════════════════════════
+//   STATE
+// ════════════════════════════
+let state = {
+  page: "home",
+  user: null,
+  products: [],
+  orders: [],
+  selProd: null,
+  selSize: null,
+  lastOid: "",
+  adminTab: "orders",
+  dayMap: {},
+  newProd: { name:"", price:"", desc:"", image:"", sizes:{ S:{stock:0,on:true}, M:{stock:0,on:true}, L:{stock:0,on:true}, XL:{stock:0,on:true} } }
+};
+
+// ════════════════════════════
+//   TOAST
+// ════════════════════════════
+let toastTimer;
+function showToast(msg, type="ok") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = type;
+  el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.display = "none", 3200);
+}
+
+// ════════════════════════════
+//   AUTH
+// ════════════════════════════
+let authMode = "in";
+function openAuth() { document.getElementById("auth-modal").classList.add("open"); clearAuthForm(); }
+function closeAuth() { document.getElementById("auth-modal").classList.remove("open"); }
+function clearAuthForm() {
+  ["auth-name","auth-email","auth-phone","auth-pass"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("auth-err").style.display = "none";
+}
+function switchTab(mode) {
+  authMode = mode;
+  document.getElementById("tab-in").classList.toggle("active", mode==="in");
+  document.getElementById("tab-up").classList.toggle("active", mode==="up");
+  document.getElementById("field-name").style.display = mode==="up" ? "flex" : "none";
+  document.getElementById("field-phone").style.display = mode==="up" ? "flex" : "none";
+  document.getElementById("auth-sub").textContent = mode==="in" ? "Welcome back." : "Join the movement.";
+  document.getElementById("auth-btn").textContent = mode==="in" ? "Sign In →" : "Create Account →";
+  document.getElementById("auth-err").style.display = "none";
+}
+function showAuthErr(msg) {
+  const el = document.getElementById("auth-err");
+  el.textContent = "⚠ " + msg;
+  el.style.display = "block";
+}
+async function doAuth() {
+  if (authMode === "in") await signIn(); else await signUp();
+}
+async function signIn() {
+  const email = document.getElementById("auth-email").value.trim();
+  const pass  = document.getElementById("auth-pass").value.trim();
+  if (!email || !pass) { showAuthErr("Fill all fields."); return; }
+  if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    if (document.getElementById("auth-pass").value === ADMIN_PASS) {
+      handleAuth({ id:"admin", email:ADMIN_EMAIL, name:"Admin", role:"admin" });
+    } else showAuthErr("Wrong password.");
+    return;
+  }
+  const users = await DB.get("nxd-users") || [];
+  const found = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+  if (!found) { showAuthErr("No account found. Sign up first."); return; }
+  if (found.password !== pw(document.getElementById("auth-pass").value)) { showAuthErr("Wrong password."); return; }
+  handleAuth(found);
+}
+async function signUp() {
+  const name  = document.getElementById("auth-name").value.trim();
+  const email = document.getElementById("auth-email").value.trim();
+  const phone = document.getElementById("auth-phone").value.trim();
+  const pass  = document.getElementById("auth-pass").value.trim();
+  if (!name || !email || !phone || !pass) { showAuthErr("Fill all fields."); return; }
+  if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) { showAuthErr("That email is reserved."); return; }
+  const users = await DB.get("nxd-users") || [];
+  if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) { showAuthErr("Account exists. Sign in."); return; }
+  const u = { id:uid(), email, name, phone, password:pw(document.getElementById("auth-pass").value), role:"customer", created_at:new Date().toISOString() };
+  await DB.set("nxd-users", [...users, u]);
+  handleAuth(u);
+}
+function handleAuth(u) {
+  state.user = u;
+  try { localStorage.setItem("nxd-sess", JSON.stringify(u)); } catch {}
+  closeAuth();
+  showToast(`Welcome${u.role==="admin" ? " back, Admin 👋" : `, ${u.name}! 👋`}`);
+  updateNav();
+  if (u.role === "admin") go("admin"); else render();
+}
+function logout() {
+  state.user = null;
+  try { localStorage.removeItem("nxd-sess"); } catch {}
+  go("home");
+  showToast("Signed out");
+  updateNav();
+}
+
+// ════════════════════════════
+//   NAV & MENU
+// ════════════════════════════
+function updateNav() {
+  const u = state.user;
+  document.getElementById("nav-guest").style.display = u ? "none" : "block";
+  const navUser = document.getElementById("nav-user");
+  navUser.style.display = u ? "flex" : "none";
+  if (u) {
+    document.getElementById("nav-avatar").textContent = u.name[0].toUpperCase();
+    document.getElementById("nav-admin-btn").style.display = u.role==="admin" ? "block" : "none";
+  }
+  document.getElementById("menu-signin").style.display = u ? "none" : "block";
+  document.getElementById("menu-signout").style.display = u ? "block" : "none";
+  document.getElementById("menu-admin").style.display = u?.role==="admin" ? "block" : "none";
+  document.getElementById("hero-btn-guest").style.display = u ? "none" : "block";
+  document.getElementById("hero-btn-user").style.display = u ? "block" : "none";
+}
+let menuOpen = false;
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  document.getElementById("menu").classList.toggle("open", menuOpen);
+  document.getElementById("h0").style.transform = menuOpen ? "rotate(45deg) translate(3px,-3px)" : "";
+  document.getElementById("h1").style.opacity = menuOpen ? "0" : "1";
+  document.getElementById("h2").style.transform = menuOpen ? "rotate(-45deg) translate(3px,3px)" : "";
+}
+function closeMenu() { menuOpen = false; document.getElementById("menu").classList.remove("open"); document.getElementById("h0").style.transform="";document.getElementById("h1").style.opacity="1";document.getElementById("h2").style.transform=""; }
+
+// ════════════════════════════
+//   NAVIGATION
+// ════════════════════════════
+function go(page) {
+  state.page = page;
+  closeMenu();
+  window.scrollTo(0,0);
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+  document.getElementById("page-" + page).classList.add("active");
+  const nav = document.getElementById("nav");
+  nav.classList.toggle("opaque", page !== "home");
+  render();
+}
+
+// ════════════════════════════
+//   HELPERS
+// ════════════════════════════
+function totalStock(p) {
+  return Object.values(p.sizes||{}).filter(s=>s.on).reduce((a,s)=>a+(s.stock||0),0);
+}
+
+// ════════════════════════════
+//   TICKER
+// ════════════════════════════
+function renderTicker() {
+  const items = ["New Drop SS26","Noxezdrips","Limited Stock","Wear The Night","COD Only","Premium Quality","Free Returns? Never."];
+  let html = "";
+  for (let j=0; j<2; j++) items.forEach(t => {
+    html += `<span class="tick-item">${t}<span class="tick-dot"></span></span>`;
+  });
+  document.getElementById("ticker-inner").innerHTML = html;
+}
+
+// ════════════════════════════
+//   HOME / PRODUCTS
+// ════════════════════════════
+function renderHome() {
+  const grid = document.getElementById("product-grid");
+  const count = document.getElementById("shop-count");
+  const ps = state.products;
+  count.textContent = ps.length + " piece" + (ps.length!==1?"s":"");
+  if (!ps.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No products yet — check back soon.</div>`;
+    return;
+  }
+  grid.innerHTML = ps.map(p => {
+    const oos = totalStock(p) === 0;
+    return `
+      <div class="product-card${oos?" oos":""}" onclick="${oos?"":"openProduct('"+p.id+"')"}">
+        ${p.image ? `<img src="${p.image}" alt="${esc(p.name)}" />` : `<div class="product-placeholder"><span style="font-family:'Bebas Neue',sans-serif;font-size:7rem;color:rgba(200,255,0,.05)">${esc(p.name[0])}</span></div>`}
+        <div class="product-badge ${oos?"oos-badge":"new"}">${oos?"Out of Stock":"New"}</div>
+        <div class="product-info">
+          <div class="product-sub">Noxezdrips SS26</div>
+          <div class="product-name">${esc(p.name)}</div>
+          <div class="product-price">${money(p.price)}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function openProduct(id) {
+  state.selProd = state.products.find(p=>p.id===id);
+  state.selSize = null;
+  go("product");
+}
+
+function renderProduct() {
+  const p = state.selProd;
+  if (!p) return;
+  const imgWrap = document.getElementById("detail-img-wrap");
+  imgWrap.innerHTML = p.image
+    ? `<img src="${p.image}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:cover">`
+    : `<div class="product-placeholder"><span style="font-family:'Bebas Neue',sans-serif;font-size:9rem;color:rgba(200,255,0,.05)">${esc(p.name[0])}</span></div>`;
+  document.getElementById("detail-name").textContent = p.name;
+  document.getElementById("detail-price").textContent = money(p.price);
+  const desc = document.getElementById("detail-desc");
+  desc.textContent = p.desc || "";
+  desc.style.display = p.desc ? "block" : "none";
+
+  const sizeBtns = document.getElementById("size-btns");
+  sizeBtns.innerHTML = ["S","M","L","XL"].map(s => {
+    const sd = p.sizes?.[s] || {stock:0,on:true};
+    if (!sd.on) return "";
+    const oos = sd.stock === 0;
+    return `<button class="size-btn${oos?" oos-size":""}${state.selSize===s?" selected":""}" ${oos?"disabled":""} onclick="selectSize('${s}')">
+      ${s}<span class="size-sub">${oos?"OOS":sd.stock+" left"}</span>
+    </button>`;
+  }).join("");
+
+  const hasUser = !!state.user;
+  document.getElementById("detail-signin-prompt").style.display = hasUser ? "none" : "block";
+  const btn = document.getElementById("order-btn");
+  btn.style.display = hasUser ? "block" : "none";
+  if (hasUser) {
+    btn.textContent = state.selSize ? `Order Now — Size ${state.selSize}` : "Select a Size First";
+    btn.classList.toggle("ready", !!state.selSize);
+  }
+}
+
+function selectSize(s) {
+  state.selSize = s;
+  renderProduct();
+}
+
+function tryCheckout() {
+  if (!state.selSize) { showToast("Select a size","err"); return; }
+  go("checkout");
+}
+
+// ════════════════════════════
+//   CHECKOUT
+// ════════════════════════════
+function renderCheckout() {
+  const u = state.user, p = state.selProd;
+  if (!u || !p) return;
+  document.getElementById("ck-user-info").innerHTML = `<strong style="color:var(--white)">${esc(u.name)}</strong><br>📱 ${esc(u.phone)}<br>✉️ ${esc(u.email)}`;
+  document.getElementById("ck-name").textContent = p.name;
+  document.getElementById("ck-size").textContent = "Size: " + state.selSize;
+  document.getElementById("ck-price").textContent = money(p.price);
+  const imgWrap = document.getElementById("ck-img-wrap");
+  imgWrap.innerHTML = p.image
+    ? `<img src="${p.image}" alt="${esc(p.name)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:1rem">`
+    : `<div style="width:100%;aspect-ratio:4/3;background:linear-gradient(140deg,#0d0d14,#1a1a2e);display:flex;align-items:center;justify-content:center;margin-bottom:1rem"><span style="font-family:'Bebas Neue',sans-serif;font-size:3rem;color:rgba(200,255,0,.06)">${esc(p.name[0])}</span></div>`;
+}
+
+async function placeOrder() {
+  if (!state.user) { showToast("Sign in to order","err"); openAuth(); return; }
+  if (!state.selSize) { showToast("Select a size","err"); return; }
+  const addr = document.getElementById("ck-addr").value.trim();
+  if (!addr) { showToast("Enter delivery address","err"); return; }
+  const oid = newOid();
+  const order = {
+    id:uid(), order_id:oid, user_id:state.user.id,
+    customer_name:state.user.name, phone:state.user.phone, address:addr,
+    product_id:state.selProd.id, product_name:state.selProd.name, product_image:state.selProd.image||"",
+    size:state.selSize, price:state.selProd.price,
+    status:"Placed", delivery_days:0, cancelled:false,
+    created_at:new Date().toISOString()
+  };
+  const no = [...state.orders, order];
+  await DB.set("nxd-orders", no); state.orders = no;
+  // decrement stock
+  const np = state.products.map(p => {
+    if (p.id !== state.selProd.id) return p;
+    const sz = {...p.sizes};
+    sz[state.selSize] = {...sz[state.selSize], stock:Math.max(0,(sz[state.selSize].stock||0)-1)};
+    return {...p, sizes:sz};
+  });
+  await DB.set("nxd-products", np); state.products = np;
+  state.lastOid = oid;
+  document.getElementById("ck-addr").value = "";
+  state.selSize = null;
+  go("confirmation");
+  showToast("Order placed! 🎉");
+}
+
+// ════════════════════════════
+//   CONFIRMATION
+// ════════════════════════════
+function renderConfirmation() {
+  document.getElementById("conf-oid").textContent = "#" + state.lastOid;
+}
+
+// ════════════════════════════
+//   MY ORDERS
+// ════════════════════════════
+function renderMyOrders() {
+  const container = document.getElementById("my-orders-content");
+  const u = state.user;
+  if (!u) {
+    container.innerHTML = `<div style="margin-top:2rem;padding:3rem;border:1px solid var(--border);text-align:center">
+      <div style="font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem">Sign in to view your orders</div>
+      <button class="btn-acc" onclick="openAuth()">Sign In / Sign Up</button>
+    </div>`;
+    return;
+  }
+  const myOrders = [...state.orders].filter(o=>o.user_id===u.id).reverse();
+  let html = `<p style="font-style:italic;color:var(--mid);margin-top:.5rem;margin-bottom:2.5rem;font-size:1.05rem">Showing orders for ${esc(u.name)}</p>`;
+  if (!myOrders.length) {
+    html += `<div class="empty-state">No orders yet. Go shop! 🛍</div>`;
+  } else {
+    html += `<div class="orders-list">`;
+    myOrders.forEach(o => {
+      const sc = statusCol(o.status, o.cancelled);
+      const canCancel = !o.cancelled && (o.status==="Placed" || o.status==="Accepted");
+      html += `
+        <div class="order-card" style="opacity:${o.cancelled?.5:1}">
+          <div class="order-card-top">
+            <span class="order-id">#${esc(o.order_id)}</span>
+            <span class="order-status-badge" style="background:${sc}15;color:${sc};border:1px solid ${sc}30">${o.cancelled?"Cancelled":esc(o.status)}</span>
+          </div>
+          <div class="order-body">
+            ${o.product_image ? `<img src="${o.product_image}" alt="${esc(o.product_name)}" style="width:70px;height:90px;object-fit:cover">` : `<div style="width:70px;height:90px;background:linear-gradient(140deg,#0d0d14,#1a1a2e);display:flex;align-items:center;justify-content:center"><span style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:rgba(200,255,0,.1)">${esc(o.product_name[0])}</span></div>`}
+            <div>
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.06em">${esc(o.product_name)}</div>
+              <div class="order-meta">Size: ${esc(o.size)} · ${money(o.price)} · COD<br>📍 ${esc(o.address)}<br>${new Date(o.created_at).toLocaleDateString("en-IN")}</div>
+              ${o.delivery_days>0&&!o.cancelled ? `<div style="font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.1em;color:var(--acc);margin-top:.5rem">🚚 Est. ${o.delivery_days} day${o.delivery_days>1?"s":""} from acceptance</div>` : ""}
+            </div>
+          </div>
+          ${canCancel ? `<button class="cancel-btn" onclick="cancelMyOrder('${esc(o.order_id)}')">Cancel Order</button>` : ""}
+        </div>`;
+    });
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+}
+
+async function cancelMyOrder(oid_) {
+  if (!confirm(`Cancel order #${oid_}? Cannot be undone.`)) return;
+  const no = state.orders.map(o => o.order_id===oid_ ? {...o, cancelled:true} : o);
+  await DB.set("nxd-orders", no); state.orders = no;
+  showToast("Order cancelled");
+  renderMyOrders();
+}
+
+// ════════════════════════════
+//   ADMIN
+// ════════════════════════════
+function switchAdminTab(tab) {
+  state.adminTab = tab;
+  document.getElementById("tab-orders").classList.toggle("active", tab==="orders");
+  document.getElementById("tab-products").classList.toggle("active", tab==="products");
+  document.getElementById("panel-orders").classList.toggle("active", tab==="orders");
+  document.getElementById("panel-products").classList.toggle("active", tab==="products");
+}
+
+function renderAdmin() {
+  const u = state.user;
+  document.getElementById("admin-no-access").style.display = (!u || u.role!=="admin") ? "flex" : "none";
+  document.getElementById("admin-panel").style.display = u?.role==="admin" ? "block" : "none";
+  if (!u || u.role!=="admin") return;
+  document.getElementById("admin-email-display").textContent = ADMIN_EMAIL + " · Logged in";
+  renderAdminOrders();
+  renderAdminProducts();
+}
+
+function renderAdminOrders() {
+  const list = document.getElementById("admin-orders-list");
+  if (!state.orders.length) {
+    list.innerHTML = `<div class="empty-state">No orders yet.</div>`;
+    return;
+  }
+  list.innerHTML = [...state.orders].reverse().map(o => {
+    const sc = statusCol(o.status, o.cancelled);
+    return `
+      <div class="order-admin-card" style="opacity:${o.cancelled?.4:1}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.5rem">
+          <span class="order-id">#${esc(o.order_id)}</span>
+          <span style="font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.12em;color:var(--muted)">${new Date(o.created_at).toLocaleString("en-IN")}</span>
+        </div>
+        <div class="order-admin-grid">
+          <div>
+            <div class="order-section-kicker">Customer</div>
+            <div class="order-section-text"><strong style="color:var(--white)">${esc(o.customer_name)}</strong><br>📱 ${esc(o.phone)}<br>📍 ${esc(o.address)}</div>
+          </div>
+          <div>
+            <div class="order-section-kicker">Order</div>
+            <div class="order-section-text"><strong style="color:var(--white)">${esc(o.product_name)}</strong><br>Size: ${esc(o.size)}<br>${money(o.price)} · COD</div>
+          </div>
+        </div>
+        ${o.cancelled ? `<div class="cancelled-label">✕ Cancelled by Customer</div>` : `
+        <div class="status-actions">
+          <div style="display:flex;gap:.5rem;align-items:center">
+            <input type="number" min="1" placeholder="Days" class="days-input" id="days-${esc(o.order_id)}" value="${state.dayMap[o.order_id]||""}" oninput="state.dayMap['${esc(o.order_id)}']=this.value" />
+            <button class="accept-btn" onclick="acceptOrder('${esc(o.order_id)}')">Accept</button>
+          </div>
+          <select class="status-select" onchange="setStatus('${esc(o.order_id)}',this.value)">
+            ${["Placed","Accepted","Dispatched","Out for Delivery","Delivered"].map(s=>`<option${o.status===s?" selected":""}>${s}</option>`).join("")}
+          </select>
+          <span style="font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:${sc};padding:.3rem .65rem;background:${sc}12;border:1px solid ${sc}25">${esc(o.status)}</span>
+        </div>`}
+      </div>`;
+  }).join("");
+}
+
+async function acceptOrder(oid_) {
+  const d = parseInt(state.dayMap[oid_]);
+  if (!d || d<1) { showToast("Enter delivery days","err"); return; }
+  const no = state.orders.map(o => o.order_id===oid_ ? {...o, status:"Accepted", delivery_days:d} : o);
+  await DB.set("nxd-orders", no); state.orders = no;
+  showToast(`Accepted — ${d} day${d>1?"s":""} delivery ✅`);
+  renderAdminOrders();
+}
+
+async function setStatus(oid_, status) {
+  const no = state.orders.map(o => o.order_id===oid_ ? {...o, status} : o);
+  await DB.set("nxd-orders", no); state.orders = no;
+  showToast("→ " + status);
+  renderAdminOrders();
+}
+
+// ── Size blocks ──
+function renderSizeBlock(s, data, onChange) {
+  const on = data?.on ?? true;
+  const stock = data?.stock ?? 0;
+  const color = !on ? "var(--muted)" : stock===0 ? "var(--red)" : "var(--acc)";
+  const statusText = on ? (stock===0 ? "out of stock" : "active") : "disabled";
+  return `
+    <div class="size-block${on?"":" disabled"}" id="sz-${s}">
+      <div class="size-block-header">
+        <span class="size-lbl${on?"":" dim"}">${s}</span>
+        <button class="size-toggle" style="background:${on?"var(--acc)":"rgba(255,60,60,.5)"}" onclick="${onChange}toggle('${s}')"></button>
+      </div>
+      <div class="size-counter">
+        <button class="size-minus" onclick="${onChange}dec('${s}')">−</button>
+        <span class="size-num" style="color:${color}">${stock}</span>
+        <button class="size-plus" onclick="${onChange}inc('${s}')">+</button>
+      </div>
+      <div class="size-status" style="color:${on?statusText==="active"?"var(--mid)":"var(--red)":"var(--red)"}">${statusText}</div>
+    </div>`;
+}
+
+function renderNpSizes() {
+  document.getElementById("np-sizes").innerHTML = ["S","M","L","XL"].map(s => renderSizeBlock(s, state.newProd.sizes[s], "np")).join("");
+}
+
+// np size actions
+function nptoggle(s) {
+  state.newProd.sizes[s] = {...state.newProd.sizes[s], on:!state.newProd.sizes[s].on};
+  renderNpSizes();
+}
+function npinc(s) { state.newProd.sizes[s] = {...state.newProd.sizes[s], stock:(state.newProd.sizes[s].stock||0)+1}; renderNpSizes(); }
+function npdec(s) { state.newProd.sizes[s] = {...state.newProd.sizes[s], stock:Math.max(0,(state.newProd.sizes[s].stock||0)-1)}; renderNpSizes(); }
+
+function npImageFromUrl(url) {
+  if (url.startsWith("http")) {
+    state.newProd.image = url;
+    document.getElementById("np-preview-img").src = url;
+    document.getElementById("np-preview-row").style.display = "flex";
+  }
+}
+function removeNpImage() {
+  state.newProd.image = "";
+  document.getElementById("np-url").value = "";
+  document.getElementById("np-preview-row").style.display = "none";
+}
+
+async function shrinkImg(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        const sc = Math.min(750/img.width,1);
+        c.width=img.width*sc; c.height=img.height*sc;
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",.78));
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function handleImg(input) {
+  const file = input.files[0]; if(!file) return;
+  try {
+    const img = await shrinkImg(file);
+    state.newProd.image = img;
+    document.getElementById("np-preview-img").src = img;
+    document.getElementById("np-preview-row").style.display = "flex";
+    showToast("Image ready ✓");
+  } catch { showToast("Image failed","err"); }
+}
+
+async function addProduct() {
+  const name  = document.getElementById("np-name").value.trim();
+  const price = document.getElementById("np-price").value;
+  if (!name || !price) { showToast("Name and price required","err"); return; }
+  const p = {
+    id:uid(), name, price:parseFloat(price),
+    desc:document.getElementById("np-desc").value.trim(),
+    image:state.newProd.image,
+    sizes:{...state.newProd.sizes},
+    created_at:new Date().toISOString()
+  };
+  const np = [...state.products, p];
+  await DB.set("nxd-products", np); state.products = np;
+  // reset
+  document.getElementById("np-name").value="";
+  document.getElementById("np-price").value="";
+  document.getElementById("np-desc").value="";
+  document.getElementById("np-url").value="";
+  document.getElementById("np-preview-row").style.display="none";
+  state.newProd = { name:"", price:"", desc:"", image:"", sizes:{ S:{stock:0,on:true}, M:{stock:0,on:true}, L:{stock:0,on:true}, XL:{stock:0,on:true} } };
+  renderNpSizes();
+  renderAdminProducts();
+  showToast(`"${p.name}" live on store 🔥`);
+}
+
+async function deleteProduct(id, name) {
+  if (!confirm(`Delete "${name}"?`)) return;
+  const np = state.products.filter(p=>p.id!==id);
+  await DB.set("nxd-products", np); state.products = np;
+  showToast(`"${name}" deleted`);
+  renderAdminProducts();
+}
+
+function renderAdminProducts() {
+  const list = document.getElementById("admin-products-list");
+  if (!state.products.length) {
+    list.innerHTML = `<div class="empty-state">No products yet. Add one above.</div>`;
+    return;
+  }
+  list.innerHTML = `<div class="admin-prod-grid">${state.products.map(p => {
+    const ts = totalStock(p);
+    return `
+      <div class="admin-prod-card">
+        <div style="position:relative">
+          ${p.image ? `<img src="${p.image}" alt="${esc(p.name)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;display:block">` : `<div class="product-placeholder" style="aspect-ratio:3/4"><span style="font-family:'Bebas Neue',sans-serif;font-size:4rem;color:rgba(200,255,0,.05)">${esc(p.name[0])}</span></div>`}
+          <div class="stock-badge ${ts===0?"out":"in-stock"}">${ts===0?"Out of Stock":ts+" in stock"}</div>
+        </div>
+        <div class="admin-prod-body">
+          <div class="admin-prod-name">${esc(p.name)}</div>
+          <div class="admin-prod-price">${money(p.price)}</div>
+          <div class="size-grid" id="prod-sz-${p.id}">
+            ${["S","M","L","XL"].map(s => renderSizeBlock(s, p.sizes?.[s]||{stock:0,on:true}, `ap_${p.id}_`)).join("")}
+          </div>
+          <div class="size-hint" style="margin-top:.5rem">Green dot = active · Red dot = disabled · Changes save instantly</div>
+          <button class="delete-btn" onclick="deleteProduct('${p.id}','${esc(p.name)}')">Delete Product</button>
+        </div>
+      </div>`;
+  }).join("")}</div>`;
+}
+
+// Dynamic size actions for admin product cards
+window.addEventListener("click", async e => {
+  const tgt = e.target;
+  // This is handled via onclick attributes for np* and ap* prefixed fns below
+});
+
+// ap_{pid}_toggle / inc / dec
+function buildApFns(pid) {
+  window[`ap_${pid}_toggle`] = async function(s) {
+    const p = state.products.find(x=>x.id===pid);
+    if (!p) return;
+    const sz = {...(p.sizes?.[s]||{stock:0,on:true}), on:!(p.sizes?.[s]?.on??true)};
+    await updateSize(pid,s,sz);
+  };
+  window[`ap_${pid}_inc`] = async function(s) {
+    const p = state.products.find(x=>x.id===pid);
+    if (!p) return;
+    const cur = p.sizes?.[s]||{stock:0,on:true};
+    await updateSize(pid,s,{...cur, stock:(cur.stock||0)+1});
+  };
+  window[`ap_${pid}_dec`] = async function(s) {
+    const p = state.products.find(x=>x.id===pid);
+    if (!p) return;
+    const cur = p.sizes?.[s]||{stock:0,on:true};
+    await updateSize(pid,s,{...cur, stock:Math.max(0,(cur.stock||0)-1)});
+  };
+}
+
+async function updateSize(pid, size, data) {
+  const np = state.products.map(p => p.id!==pid ? p : {...p, sizes:{...p.sizes,[size]:data}});
+  await DB.set("nxd-products", np); state.products = np;
+  renderAdminProducts();
+}
+
+// ── Escape helper ──
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+// ════════════════════════════
+//   RENDER DISPATCH
+// ════════════════════════════
+function render() {
+  switch(state.page) {
+    case "home":         renderHome();         break;
+    case "product":      renderProduct();      break;
+    case "checkout":     renderCheckout();     break;
+    case "confirmation": renderConfirmation(); break;
+    case "my-orders":    renderMyOrders();     break;
+    case "admin":        renderAdmin();        break;
+  }
+}
+
+// ════════════════════════════
+//   BOOT
+// ════════════════════════════
+async function boot() {
+  renderTicker();
+  renderNpSizes();
+
+  // Load data
+  let [prods, orders] = await Promise.all([DB.get("nxd-products"), DB.get("nxd-orders")]);
+  // fallback to localStorage if DB.get returned null
+  if (!prods) { try { const s=localStorage.getItem("nxd-products"); prods=s?JSON.parse(s):null; } catch{} }
+  if (!orders) { try { const s=localStorage.getItem("nxd-orders"); orders=s?JSON.parse(s):null; } catch{} }
+  state.products = prods || [];
+  state.orders   = orders || [];
+
+  // Build ap_* fns for existing products
+  state.products.forEach(p => buildApFns(p.id));
+
+  // Restore session
+  try {
+    const s = localStorage.getItem("nxd-sess");
+    if (s) {
+      const parsed = JSON.parse(s);
+      if (parsed.role === "admin") {
+        state.user = parsed;
+      } else {
+        const users = await DB.get("nxd-users") || [];
+        const found = users.find(u=>u.id===parsed.id);
+        if (found) state.user = found;
+      }
+    }
+  } catch {}
+
+  updateNav();
+  render();
+
+  // Hide loader
+  document.getElementById("loader").style.display = "none";
+}
+
+// Nav scroll effect
+window.addEventListener("scroll", () => {
+  const nav = document.getElementById("nav");
+  if (state.page === "home") {
+    nav.classList.toggle("opaque", window.scrollY > 60);
+  }
+});
+
+boot();
+</script>
+</body>
+</html>
